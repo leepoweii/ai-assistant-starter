@@ -11,6 +11,8 @@ AI 入門講座的練習資料夾：帶一位 AI 新人上班。裡面的店家�
 
 不要修改 `skills/` 以外的範例檔案，除非使用者要你做。
 
+替使用者下載時：用 `git clone`，或在 Mac 用 `ditto -x -k <zip> <資料夾>` 解壓縮。Mac 內建的 `unzip` 指令解不開中文檔名（Finder 點兩下、Windows 檔案總管都正常）。
+
 ## 給人：怎麼開始
 
 1. 下載：在 GitHub 這一頁按綠色的「Code」→「Download ZIP」，解壓縮。會用 git 的話也可以 `git clone`。
