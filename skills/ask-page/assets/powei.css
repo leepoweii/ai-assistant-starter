@@ -1,0 +1,144 @@
+/* Powei v2：Ghost 後台風、深淺色。舊 class 與舊變數名保留；新元件 pw- 開頭。用法見 USAGE.md。 */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+
+/* 顏色用 light-dark()，只切 color-scheme 就換深淺色，任何區塊都能加 data-theme。
+   深色不是反白：底色帶藍灰、對比收斂、accent 調亮、陰影加深。 */
+:root,[data-theme]{
+  --bg:light-dark(#FFF,#131518);--bg-soft:light-dark(#F5F6F7,#1C1F23);--surface:light-dark(#FFF,#181B1F);--surface-2:light-dark(#FAFAFB,#1E2125);
+  --ink:light-dark(#15171A,#ECEEF0);--ink-secondary:light-dark(#5D6875,#A5AFB9);--ink-muted:light-dark(#8E99A4,#78838E);
+  --line:light-dark(#ECEEF0,#272B30);--line-strong:light-dark(#DCE0E4,#363B41);
+  --pink:light-dark(#E94B7D,#F2689A);--pink-hover:light-dark(#D63B6D,#F57FA9);--pink-active:light-dark(#C12D5E,#F894B8);--pink-ink:light-dark(#C42A5C,#F57FA9);--pink-wash:light-dark(#FDEEF3,#3A1E29);--on-pink:light-dark(#FFF,#1A0A10);
+  --good:light-dark(#16865A,#45C58C);--good-wash:light-dark(#E8F6EF,#17302A);--warn:light-dark(#B76E00,#E3A845);--warn-wash:light-dark(#FDF4E3,#332A1C);--bad:light-dark(#D3302F,#F0706A);--bad-wash:light-dark(#FCEDEC,#36201F);--info:light-dark(#2F6FD6,#6FA2F0);--info-wash:light-dark(#EDF3FC,#1C2635);
+  --shadow-sm:0 1px 2px light-dark(rgba(21,23,26,.05),rgba(0,0,0,.4));--shadow-md:0 12px 32px -15px light-dark(rgba(21,23,26,.22),rgba(0,0,0,.7));
+}
+:root{color-scheme:light;
+  --sans:"Inter","Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --radius:12px;--radius-sm:8px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;--s12:48px}
+/* 自動深色只給 data-theme="auto" 的頁：上千個舊頁寫死 #fff，跟系統變深會白底白字（11-22 回歸截圖實測）。 */
+@media (prefers-color-scheme:dark){:root[data-theme=auto]{color-scheme:dark}}
+[data-theme=dark]{color-scheme:dark}
+[data-theme=light]{color-scheme:light}
+[data-theme]:not(:root){background:var(--bg);color:var(--ink)}
+
+/* ── 基礎 ── */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--pink-ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+p{margin:0 0 var(--s4)}
+ul,ol{padding-left:1.3em;margin:0 0 var(--s4)}li{margin:var(--s1) 0}
+strong,b{font-weight:600}
+hr{border:0;border-top:1px solid var(--line);margin:var(--s8) 0}
+img{max-width:100%;height:auto}
+::selection{background:var(--pink-wash)}
+
+/* ── 舊 class（保留名稱與大致樣子） ── */
+.wrap{max-width:880px;margin:0 auto;padding:var(--s12) var(--s5) 96px}
+.eyebrow{display:inline-flex;align-items:center;gap:var(--s2);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--pink-ink);font-weight:600;margin:0 0 var(--s3)}
+.eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pink)}
+h1{font-size:clamp(26px,4.4vw,36px);margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+h1 .accent,.accent{color:var(--pink)}
+h2{font-size:18px;margin:var(--s10) 0 var(--s3);font-weight:600;letter-spacing:-.005em;line-height:1.4}
+h3{font-size:15px;margin:var(--s6) 0 var(--s2);font-weight:600}
+.lede{color:var(--ink-secondary);margin:var(--s3) 0 0;max-width:64ch;font-size:16px;line-height:1.8}
+.rule{height:2px;width:40px;background:var(--pink);border-radius:2px;margin:var(--s6) 0 var(--s2)}
+.card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:var(--s5) var(--s6);margin:var(--s3) 0;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+a.card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.pill{display:inline-flex;align-items:center;gap:var(--s1);font-size:12px;font-weight:600;line-height:1.6;padding:1px 10px;border-radius:999px;background:var(--pink-wash);color:var(--pink-ink);border:0;white-space:nowrap}
+.pill.g{background:var(--good-wash);color:var(--good)}
+.pill.r{background:var(--bad-wash);color:var(--bad)}
+.pill.y{background:var(--warn-wash);color:var(--warn)}
+.pill.n{background:var(--bg-soft);color:var(--ink-secondary)}
+code{font-family:var(--mono);font-size:.88em;background:var(--bg-soft);border-radius:5px;padding:1px 6px}
+.muted{color:var(--ink-secondary)}
+.foot{margin-top:var(--s12);padding-top:var(--s4);border-top:1px solid var(--line);font-size:13px;color:var(--ink-muted)}
+
+/* ── 程式碼區塊 ── */
+pre{font-family:var(--mono);font-size:13px;line-height:1.65;background:var(--bg-soft);color:var(--ink);border-radius:var(--radius-sm);padding:var(--s4);margin:0 0 var(--s4);overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+pre code{background:none;padding:0;font-size:inherit}
+
+/* ── 表格 ── */
+.pw-table-wrap{overflow-x:auto;margin:0 0 var(--s4)}
+.pw-table{width:100%;border-collapse:collapse;font-size:14px}
+.pw-table th{text-align:left;font-weight:500;font-size:12px;color:var(--ink-muted);letter-spacing:.03em;padding:var(--s2) var(--s3);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.pw-table td{padding:var(--s3);border-bottom:1px solid var(--line);vertical-align:top}
+.pw-table tr:last-child td{border-bottom:0}
+.pw-table tbody tr:hover td{background:var(--surface-2)}
+.pw-table .num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── 提示框 ── */
+.pw-note{display:block;border-radius:var(--radius-sm);padding:var(--s3) var(--s4);margin:0 0 var(--s4);background:var(--info-wash);color:var(--ink);border-left:3px solid var(--info)}
+.pw-note.ok{background:var(--good-wash);border-left-color:var(--good)}
+.pw-note.warn{background:var(--warn-wash);border-left-color:var(--warn)}
+.pw-note.bad{background:var(--bad-wash);border-left-color:var(--bad)}
+.pw-note>:last-child{margin-bottom:0}
+
+/* ── KPI 數字 ── */
+.pw-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s4);margin:0 0 var(--s6)}
+.pw-stat{padding:var(--s4) 0;border-top:1px solid var(--line)}
+.pw-stat .label{font-size:12px;color:var(--ink-muted);letter-spacing:.03em}
+.pw-stat .value{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:var(--s1)}
+.pw-stat .delta{font-size:13px;color:var(--ink-secondary)}
+.pw-stat .delta.up{color:var(--good)}.pw-stat .delta.down{color:var(--bad)}
+
+/* ── 狀態點 ── */
+.pw-dot{display:inline-flex;align-items:center;gap:var(--s2);white-space:nowrap}
+.pw-dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink-muted);flex:none}
+.pw-dot.ok::before{background:var(--good)}.pw-dot.warn::before{background:var(--warn)}.pw-dot.bad::before{background:var(--bad)}.pw-dot.info::before{background:var(--info)}.pw-dot.live::before{background:var(--pink)}
+
+/* ── 按鈕 ── */
+.pw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font:inherit;font-size:14px;font-weight:600;line-height:1;padding:11px 18px;min-height:40px;border-radius:var(--radius-sm);border:1px solid transparent;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,opacity .15s}
+.pw-btn:hover{opacity:.88}
+.pw-btn.primary{background:var(--pink);color:var(--on-pink)}
+.pw-btn.primary:hover{background:var(--pink-hover);opacity:1}
+.pw-btn.secondary{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+.pw-btn.secondary:hover{background:var(--bg-soft);opacity:1}
+.pw-btn:disabled,.pw-btn[aria-disabled=true]{opacity:.45;cursor:default}
+.pw-btn:focus-visible,.pw-seg button:focus-visible,.pw-choices label:has(input:focus-visible){outline:2px solid var(--pink);outline-offset:2px}
+
+/* ── 分段切換 ── */
+.pw-seg{display:inline-flex;padding:3px;gap:2px;background:var(--bg-soft);border-radius:var(--radius-sm)}
+.pw-seg button,.pw-seg a{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--ink-secondary);padding:6px 14px;border-radius:6px;cursor:pointer;text-decoration:none}
+.pw-seg [aria-pressed=true],.pw-seg [aria-current],.pw-seg .on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+
+/* ── 步驟清單 ── */
+.pw-steps{list-style:none;padding:0;margin:0 0 var(--s4);counter-reset:pw-step}
+.pw-steps li{position:relative;padding:0 0 var(--s5) 40px;margin:0;counter-increment:pw-step}
+.pw-steps li::before{content:counter(pw-step);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--bg-soft);color:var(--ink-secondary);font-size:13px;font-weight:600;display:grid;place-items:center}
+.pw-steps li:not(:last-child)::after{content:"";position:absolute;left:12.5px;top:30px;bottom:4px;width:1px;background:var(--line)}
+.pw-steps li.done::before{content:"✓";background:var(--good-wash);color:var(--good)}
+.pw-steps li.now::before{background:var(--pink);color:var(--on-pink)}
+
+/* ── 圖片框 ── */
+.pw-figure{margin:0 0 var(--s6)}
+.pw-figure img,.pw-figure video{display:block;width:100%;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--bg-soft)}
+.pw-figure figcaption{font-size:13px;color:var(--ink-muted);margin-top:var(--s2)}
+
+/* ── 表單：radio 膠囊、checkbox、文字欄 ── */
+.pw-choices{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.pw-choices label{display:inline-flex;align-items:center;font-size:14px;line-height:1.5;padding:6px 14px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;transition:background .12s,border-color .12s}
+.pw-choices label:hover{border-color:var(--ink-muted)}
+.pw-choices input{position:absolute;opacity:0;pointer-events:none}
+.pw-choices label:has(input:checked){background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pw-check{display:flex;align-items:flex-start;gap:var(--s2);margin:var(--s2) 0;cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--pink);width:16px;height:16px;margin:4px 0 0;flex:none}
+.pw-field{display:block;margin:0 0 var(--s4)}
+.pw-field>span{display:block;font-size:13px;font-weight:500;color:var(--ink-secondary);margin-bottom:var(--s1)}
+.pw-input,textarea.pw-input,select.pw-input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:9px 12px;transition:border-color .12s,box-shadow .12s}
+textarea.pw-input{min-height:88px;resize:vertical;line-height:1.7}
+.pw-input:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-wash)}
+.pw-q{padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+.pw-q.changed{border-left:3px solid var(--warn);padding-left:var(--s3);background:var(--warn-wash)}
+
+/* ── 底部動作列（問題頁） ── */
+.pw-bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:var(--s3);justify-content:center;align-items:center;padding:var(--s3) var(--s4);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:10}
+
+/* ── 深淺色切換（powei.js 產生） ── */
+.pw-theme{position:fixed;top:var(--s3);right:var(--s3);z-index:20;width:36px;height:36px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-secondary);font-size:16px;line-height:1;cursor:pointer;box-shadow:var(--shadow-sm)}
+.pw-theme:hover{color:var(--ink)}
+
+@media (max-width:600px){
+  .wrap{padding:var(--s8) var(--s4) 96px}
+  .card{padding:var(--s4)}
+  h2{margin-top:var(--s8)}
+}

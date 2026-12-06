@@ -1,0 +1,30 @@
+{
+  "id": "example-1122",
+  "title": "待確認：4 題",
+  "intro": "範例：媒體庫與轉址的幾個新行為，模型頁上標了「新行為」。",
+  "running": [
+    "審稿頁改成文件建議模式（整篇照文章讀、右側修改清單）。",
+    "模型頁做成通用 skill。"
+  ],
+  "links": [
+    {"label": "模型頁目錄", "url": "https://example.com/"}
+  ],
+  "sections": [
+    {
+      "title": "A. 媒體庫",
+      "why": "現有情境沒寫到圖片被刪或被多處使用時怎麼辦。",
+      "questions": [
+        {"key": "inuse", "text": "使用中的圖片能刪嗎", "options": ["不能直接刪，要先從內容拿掉", "可以刪，內容改顯示預設圖"], "recommended": 0},
+        {"key": "focal", "text": "圖片焦點", "options": ["設一次，所有用到的地方裁切都照它", "每次插入時各自設"], "recommended": 0}
+      ]
+    },
+    {
+      "title": "B. 轉址",
+      "why": "舊站搬過來後，有些舊網址要手動接到新頁。",
+      "questions": [
+        {"key": "rdadd", "text": "轉址可手動新增（例：舊站某頁 → 新頁）", "options": ["可以", "只能系統自動產生"], "recommended": 0},
+        {"key": "auditperm", "text": "稽核紀錄頁誰能看", "options": ["有「全站設定」權限的人", "只有管理員", "所有工作人員"], "recommended": 0}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>問題頁</title>
+<link rel="stylesheet" href="/powei.css">
+<script src="/powei.js" defer></script>
+<style>
+  /* 只排版、不寫顏色：顏色全走 powei.css 變數，深色才不會白底白字。 */
+  .wrap { max-width: 800px; padding-bottom: 160px; }
+  .why { margin: calc(-1 * var(--s1)) 0 var(--s2); font-size: 14px; }
+  .pw-q > p { margin: 0 0 var(--s2); }
+  .pw-q.need textarea.qc { border-color: var(--bad); }
+  .pw-q textarea.qc { display: block; width: 100%; margin-top: var(--s2); min-height: 0; resize: none; overflow: hidden; font-size: 14px; }
+  .def { font-size: 12px; opacity: .7; margin-left: var(--s1); }
+  #status { flex-basis: 100%; text-align: center; font-size: 14px; }
+  #status.ok { color: var(--good); } #status.err { color: var(--bad); }
+  #out { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="title"></h1>
+<p class="lede" id="intro"></p>
+<p class="muted">都已選好建議做法。<b>同意就不用動</b>，只改不同意的（會變橘色），最後按「送出」。</p>
+<p class="muted" id="links"></p>
+<div class="pw-note" id="running" hidden><b>正在做、不用你決定的：</b><ol></ol></div>
+
+<div id="qs"></div>
+<h2>其他想說的</h2>
+<textarea class="pw-input" id="note" placeholder="整份問卷的補充（可留空）；單題的補充寫在該題下面"></textarea>
+
+<pre id="out"></pre>
+</div>
+<div class="pw-bar"><button class="pw-btn primary" id="submit">送出</button><button class="pw-btn secondary" id="copy">複製答案</button><span id="status"></span></div>
+
+<script>
+// 伺服器啟動時把題目 JSON 換進這裡，頁面本身不用每次手寫。
+const DATA = /*__QUESTIONS__*/null;
+const OTHER = '其他';
+const KEY = 'ask-page-' + DATA.id;
+const $ = (s) => document.querySelector(s);
+document.title = DATA.title;
+$('#title').textContent = DATA.title;
+$('#intro').textContent = DATA.intro || '';
+if (DATA.links?.length) {
+  $('#links').append('看畫面：');
+  DATA.links.forEach((l, i) => {
+    if (i) $('#links').append('、');
+    const a = document.createElement('a'); a.href = l.url; a.textContent = l.label; a.target = '_blank'; $('#links').append(a);
+  });
+}
+if (DATA.running?.length) {
+  $('#running').hidden = false;
+  DATA.running.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('#running ol').append(li); });
+}
+
+const root = $('#qs');
+let n = 0;
+for (const sec of DATA.sections) {
+  const h = document.createElement('h2'); h.textContent = sec.title; root.append(h);
+  if (sec.why) { const w = document.createElement('p'); w.className = 'why muted'; w.textContent = sec.why; root.append(w); }
+  for (const q of sec.questions) {
+    n++;
+    const rec = q.recommended ?? 0;
+    const d = document.createElement('div'); d.className = 'pw-q'; d.dataset.k = q.key;
+    const p = document.createElement('p'); p.innerHTML = `<b>${n}.</b> `; p.append(q.text); d.append(p);
+    const opts = document.createElement('div'); opts.className = 'pw-choices';
+    [...q.options, OTHER].forEach((o, i) => {
+      const lab = document.createElement('label');
+      const inp = document.createElement('input'); inp.type = 'radio'; inp.name = q.key; inp.value = o;
+      if (i === rec) { inp.checked = true; inp.dataset.def = '1'; }
+      lab.append(inp, i === q.options.length ? '其他（寫在下面）' : o);
+      if (i === rec) { const s = document.createElement('span'); s.className = 'def'; s.textContent = '（建議）'; lab.append(s); }
+      opts.append(lab);
+    });
+    const c = document.createElement('textarea'); c.className = 'pw-input qc'; c.rows = 1; c.dataset.k = q.key;
+    c.placeholder = '想補充這題就寫在這（可留空）';
+    c.addEventListener('input', () => { c.style.height = 'auto'; c.style.height = c.scrollHeight + 'px'; });
+    d.append(opts, c); root.append(d);
+  }
+}
+
+// 選「其他」卻沒寫補充，agent 收到的只有「其他」兩個字，等於沒答。
+const needCmt = (q) => q.querySelector('input:checked')?.value === OTHER && !q.querySelector('textarea.qc')?.value.trim();
+function mark() {
+  document.querySelectorAll('.pw-q').forEach(q => {
+    q.classList.toggle('changed', !q.querySelector('input:checked')?.dataset.def || !!q.querySelector('textarea.qc')?.value.trim());
+    q.classList.toggle('need', needCmt(q));
+  });
+}
+function collect() {
+  const answers = {};
+  document.querySelectorAll('.pw-q').forEach(q => answers[q.dataset.k] = q.querySelector('input:checked')?.value ?? null);
+  const comments = {};
+  document.querySelectorAll('textarea.qc').forEach(t => { if (t.value.trim()) comments[t.dataset.k] = t.value.trim(); });
+  return { answers, comments, note: $('#note').value.trim() };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(collect())); } catch {} mark(); }
+function restore() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+  if (!s) return;
+  document.querySelectorAll('.pw-q').forEach(q => q.querySelectorAll('input').forEach(i => { if (i.value === s.answers?.[q.dataset.k]) i.checked = true; }));
+  document.querySelectorAll('textarea.qc').forEach(t => { t.value = s.comments?.[t.dataset.k] || ''; if (t.value) t.dispatchEvent(new Event('input')); });
+  $('#note').value = s.note || '';
+}
+// 與 serve.py 的 answers.txt 同格式，程序已結束時貼回對話也能直接用。
+function asText() {
+  const rows = [], changedRows = [], commentRows = [];
+  document.querySelectorAll('.pw-q').forEach(q => {
+    const inp = q.querySelector('input:checked'); const def = inp?.dataset.def;
+    const text = q.querySelector('p').textContent.replace(/^\d+\.\s*/, '');
+    const c = q.querySelector('textarea.qc')?.value.trim();
+    const line = `[${q.dataset.k}] ${text} → ${inp?.value}${def ? '' : '（改）'}` + (c ? `\n    ↳ 補充：${c.replace(/\n/g, '\n      ')}` : '');
+    (!def ? changedRows : c ? commentRows : rows).push(line);
+  });
+  const lines = [`${DATA.title}答案（${DATA.id}）`, `改了 ${changedRows.length} 題，補充 ${changedRows.concat(commentRows).filter(l => l.includes('↳')).length} 題`, ...changedRows, ...commentRows, ...rows];
+  const note = $('#note').value.trim(); if (note) lines.push(`補充：${note}`);
+  return lines.join('\n');
+}
+function status(msg, cls) { const st = $('#status'); st.textContent = msg; st.className = cls; }
+
+document.addEventListener('change', save); document.addEventListener('input', save);
+$('#submit').addEventListener('click', async () => {
+  const miss = [...document.querySelectorAll('.pw-q')].filter(needCmt);
+  if (miss.length) {
+    const nums = miss.map(q => q.querySelector('p b')?.textContent.replace('.', '') || q.dataset.k).join('、');
+    status(`第 ${nums} 題選了「其他」，請在那題下面寫你要的做法`, 'err'); mark();
+    miss[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+  }
+  const btn = $('#submit'); btn.disabled = true; status('送出中…', '');
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch('submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collect()), signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error(r.status);
+    status('已送出，可以關掉這頁', 'ok');
+  } catch {
+    btn.disabled = false;
+    status('收不到伺服器回應（可能已送出過或已逾時）。請改按「複製答案」貼回對話。', 'err');
+  }
+});
+$('#copy').addEventListener('click', async () => {
+  const text = asText(); const out = $('#out');
+  // 先顯示文字再寫剪貼簿：剪貼簿權限卡住時，至少還能手動選取。
+  out.textContent = text; out.style.display = 'block';
+  try { await navigator.clipboard.writeText(text); status('已複製，貼回對話就好', 'ok'); } catch { status('請手動選取下方文字', 'err'); }
+});
+restore(); mark();
+</script>
+</body>
+</html>
